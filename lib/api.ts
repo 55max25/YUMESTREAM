@@ -142,6 +142,71 @@ export async function getDonghuaGenres() {
   return res.json()
 }
 
+// Get total count by fetching pagination info
+export async function getAnimeTotalCount(type: 'ongoing' | 'complete') {
+  try {
+    // Fetch multiple pages to estimate total count
+    const promises = []
+    for (let page = 1; page <= 10; page++) {
+      const endpoint = type === 'ongoing' ? 'ongoing-anime' : 'complete-anime'
+      promises.push(
+        fetch(`${BASE_URL}/${endpoint}?page=${page}`, { next: { revalidate: 86400 } })
+          .then(res => res.ok ? res.json() : null)
+          .catch(() => null)
+      )
+    }
+    
+    const results = await Promise.all(promises)
+    let total = 0
+    
+    for (const json of results) {
+      if (json) {
+        const list = normalizeAnimeList(json.data || json)
+        if (list.length > 0) {
+          total += list.length
+        } else {
+          break
+        }
+      }
+    }
+    
+    return total
+  } catch {
+    return 0
+  }
+}
+
+export async function getDonghuaTotalCount(type: 'ongoing' | 'completed' | 'latest') {
+  try {
+    const promises = []
+    for (let page = 1; page <= 10; page++) {
+      promises.push(
+        fetch(`${BASE_URL}/donghua/${type}/${page}`, { next: { revalidate: 86400 } })
+          .then(res => res.ok ? res.json() : null)
+          .catch(() => null)
+      )
+    }
+    
+    const results = await Promise.all(promises)
+    let total = 0
+    
+    for (const json of results) {
+      if (json) {
+        const list = normalizeDonghuaList(json)
+        if (list.length > 0) {
+          total += list.length
+        } else {
+          break
+        }
+      }
+    }
+    
+    return total
+  } catch {
+    return 0
+  }
+}
+
 // Types
 export interface AnimeItem {
   title: string

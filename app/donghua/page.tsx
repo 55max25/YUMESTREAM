@@ -1,7 +1,7 @@
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { AnimeGridPaginated } from '@/components/anime-grid-paginated'
-import { getDonghuaOngoing, getDonghuaCompleted, getDonghuaLatest } from '@/lib/api'
+import { getDonghuaOngoing, getDonghuaCompleted, getDonghuaLatest, getDonghuaTotalCount } from '@/lib/api'
 import Image from 'next/image'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Film, Sparkles, Play, Clock, TrendingUp } from 'lucide-react'
@@ -12,17 +12,26 @@ export default async function DonghuaPage() {
   let donghuaOngoing = { data: [] }
   let donghuaCompleted = { data: [] }
   let donghuaLatest = { data: [] }
+  let ongoingTotal = 0
+  let completedTotal = 0
+  let latestTotal = 0
 
   try {
-    const [ongoingRes, completedRes, latestRes] = await Promise.allSettled([
+    const [ongoingRes, completedRes, latestRes, ongoingTotalRes, completedTotalRes, latestTotalRes] = await Promise.allSettled([
       getDonghuaOngoing(1),
       getDonghuaCompleted(1),
       getDonghuaLatest(1),
+      getDonghuaTotalCount('ongoing'),
+      getDonghuaTotalCount('completed'),
+      getDonghuaTotalCount('latest'),
     ])
     
     if (ongoingRes.status === 'fulfilled') donghuaOngoing = ongoingRes.value
     if (completedRes.status === 'fulfilled') donghuaCompleted = completedRes.value
     if (latestRes.status === 'fulfilled') donghuaLatest = latestRes.value
+    if (ongoingTotalRes.status === 'fulfilled') ongoingTotal = ongoingTotalRes.value
+    if (completedTotalRes.status === 'fulfilled') completedTotal = completedTotalRes.value
+    if (latestTotalRes.status === 'fulfilled') latestTotal = latestTotalRes.value
   } catch (error) {
     console.error('[v0] Error fetching donghua:', error)
   }
@@ -30,6 +39,11 @@ export default async function DonghuaPage() {
   const ongoingItems = donghuaOngoing?.data || []
   const completedItems = donghuaCompleted?.data || []
   const latestItems = donghuaLatest?.data || []
+  
+  // Use API total if available, otherwise fallback to current page count
+  const displayOngoingTotal = ongoingTotal > 0 ? ongoingTotal : ongoingItems.length
+  const displayCompletedTotal = completedTotal > 0 ? completedTotal : completedItems.length
+  const displayLatestTotal = latestTotal > 0 ? latestTotal : latestItems.length
 
   return (
     <div className="relative min-h-screen">
@@ -70,15 +84,15 @@ export default async function DonghuaPage() {
             
             <div className="flex gap-4">
               <div className="glass rounded-xl px-5 py-3 text-center">
-                <div className="text-2xl font-bold gradient-text">{ongoingItems.length}+</div>
+                <div className="text-2xl font-bold gradient-text">{displayOngoingTotal}+</div>
                 <div className="text-xs text-muted-foreground">Ongoing</div>
               </div>
               <div className="glass rounded-xl px-5 py-3 text-center">
-                <div className="text-2xl font-bold gradient-text">{completedItems.length}+</div>
+                <div className="text-2xl font-bold gradient-text">{displayCompletedTotal}+</div>
                 <div className="text-xs text-muted-foreground">Completed</div>
               </div>
               <div className="glass rounded-xl px-5 py-3 text-center">
-                <div className="text-2xl font-bold gradient-text">{latestItems.length}+</div>
+                <div className="text-2xl font-bold gradient-text">{displayLatestTotal}+</div>
                 <div className="text-xs text-muted-foreground">Terbaru</div>
               </div>
             </div>
@@ -94,7 +108,7 @@ export default async function DonghuaPage() {
               <Play className="h-4 w-4" />
               Ongoing
               <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground group-data-[state=active]:bg-background group-data-[state=active]:text-primary">
-                {ongoingItems.length}
+                {displayOngoingTotal}
               </span>
             </TabsTrigger>
             <TabsTrigger 
@@ -104,7 +118,7 @@ export default async function DonghuaPage() {
               <Sparkles className="h-4 w-4" />
               Completed
               <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground group-data-[state=active]:bg-background group-data-[state=active]:text-accent">
-                {completedItems.length}
+                {displayCompletedTotal}
               </span>
             </TabsTrigger>
             <TabsTrigger 
@@ -114,7 +128,7 @@ export default async function DonghuaPage() {
               <TrendingUp className="h-4 w-4" />
               Terbaru
               <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-[10px] font-bold text-white group-data-[state=active]:bg-background group-data-[state=active]:text-green-500">
-                {latestItems.length}
+                {displayLatestTotal}
               </span>
             </TabsTrigger>
           </TabsList>

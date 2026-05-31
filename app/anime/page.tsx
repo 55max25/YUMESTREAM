@@ -1,7 +1,7 @@
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { AnimeGridPaginated } from '@/components/anime-grid-paginated'
-import { getOngoingAnime, getCompleteAnime } from '@/lib/api'
+import { getOngoingAnime, getCompleteAnime, getAnimeTotalCount } from '@/lib/api'
 import Image from 'next/image'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tv, Sparkles, Play, Clock } from 'lucide-react'
@@ -11,21 +11,31 @@ export const revalidate = 3600
 export default async function AnimePage() {
   let ongoingAnime = { data: [] }
   let completedAnime = { data: [] }
+  let ongoingTotal = 0
+  let completedTotal = 0
 
   try {
-    const [ongoingRes, completedRes] = await Promise.allSettled([
+    const [ongoingRes, completedRes, ongoingTotalRes, completedTotalRes] = await Promise.allSettled([
       getOngoingAnime(1),
       getCompleteAnime(1),
+      getAnimeTotalCount('ongoing'),
+      getAnimeTotalCount('complete'),
     ])
     
     if (ongoingRes.status === 'fulfilled') ongoingAnime = ongoingRes.value
     if (completedRes.status === 'fulfilled') completedAnime = completedRes.value
+    if (ongoingTotalRes.status === 'fulfilled') ongoingTotal = ongoingTotalRes.value
+    if (completedTotalRes.status === 'fulfilled') completedTotal = completedTotalRes.value
   } catch (error) {
     console.error('[v0] Error fetching anime:', error)
   }
 
   const ongoingItems = ongoingAnime?.data || []
   const completedItems = completedAnime?.data || []
+  
+  // Use API total if available, otherwise fallback to current page count
+  const displayOngoingTotal = ongoingTotal > 0 ? ongoingTotal : ongoingItems.length
+  const displayCompletedTotal = completedTotal > 0 ? completedTotal : completedItems.length
 
   return (
     <div className="relative min-h-screen">
@@ -66,11 +76,11 @@ export default async function AnimePage() {
             
             <div className="flex gap-4">
               <div className="glass rounded-xl px-5 py-3 text-center">
-                <div className="text-2xl font-bold gradient-text">{ongoingItems.length}+</div>
+                <div className="text-2xl font-bold gradient-text">{displayOngoingTotal}+</div>
                 <div className="text-xs text-muted-foreground">Ongoing</div>
               </div>
               <div className="glass rounded-xl px-5 py-3 text-center">
-                <div className="text-2xl font-bold gradient-text">{completedItems.length}+</div>
+                <div className="text-2xl font-bold gradient-text">{displayCompletedTotal}+</div>
                 <div className="text-xs text-muted-foreground">Completed</div>
               </div>
             </div>
@@ -86,7 +96,7 @@ export default async function AnimePage() {
               <Play className="h-4 w-4" />
               Ongoing
               <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground group-data-[state=active]:bg-background group-data-[state=active]:text-primary">
-                {ongoingItems.length}
+                {displayOngoingTotal}
               </span>
             </TabsTrigger>
             <TabsTrigger 
@@ -96,7 +106,7 @@ export default async function AnimePage() {
               <Sparkles className="h-4 w-4" />
               Completed
               <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground group-data-[state=active]:bg-background group-data-[state=active]:text-accent">
-                {completedItems.length}
+                {displayCompletedTotal}
               </span>
             </TabsTrigger>
           </TabsList>

@@ -1,7 +1,7 @@
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { AnimeGrid } from '@/components/anime-grid'
-import { getOngoingAnime, getDonghuaOngoing, getDonghuaLatest, getCompleteAnime } from '@/lib/api'
+import { getOngoingAnime, getDonghuaOngoing, getDonghuaLatest, getCompleteAnime, getAnimeTotalCount, getDonghuaTotalCount } from '@/lib/api'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Play, TrendingUp, Sparkles, Tv, Film, Zap, Globe, Clock, ArrowRight, Star } from 'lucide-react'
@@ -14,19 +14,25 @@ export default async function HomePage() {
   let donghuaOngoing = { data: [] }
   let donghuaLatest = { data: [] }
   let nextAnime = { data: [] }
+  let animeTotalCount = 0
+  let donghuaTotalCount = 0
 
   try {
-    const [animeRes, donghuaOngoingRes, donghuaLatestRes, nextAnimeRes] = await Promise.allSettled([
+    const [animeRes, donghuaOngoingRes, donghuaLatestRes, nextAnimeRes, animeTotalRes, donghuaTotalRes] = await Promise.allSettled([
       getOngoingAnime(1),
       getDonghuaOngoing(1),
       getDonghuaLatest(1),
       getCompleteAnime(1),
+      Promise.all([getAnimeTotalCount('ongoing'), getAnimeTotalCount('complete')]).then(([o, c]) => o + c),
+      Promise.all([getDonghuaTotalCount('ongoing'), getDonghuaTotalCount('completed')]).then(([o, c]) => o + c),
     ])
     
     if (animeRes.status === 'fulfilled') ongoingAnime = animeRes.value
     if (donghuaOngoingRes.status === 'fulfilled') donghuaOngoing = donghuaOngoingRes.value
     if (donghuaLatestRes.status === 'fulfilled') donghuaLatest = donghuaLatestRes.value
     if (nextAnimeRes.status === 'fulfilled') nextAnime = nextAnimeRes.value
+    if (animeTotalRes.status === 'fulfilled') animeTotalCount = animeTotalRes.value
+    if (donghuaTotalRes.status === 'fulfilled') donghuaTotalCount = donghuaTotalRes.value
   } catch (error) {
     console.error('[v0] Error fetching data:', error)
   }
@@ -92,11 +98,11 @@ export default async function HomePage() {
                 {/* Stats */}
                 <div className="mt-12 flex gap-8">
                   <div className="glass rounded-xl px-4 py-3">
-                    <div className="text-3xl font-bold gradient-text">1000+</div>
+                    <div className="text-3xl font-bold gradient-text">{animeTotalCount > 0 ? animeTotalCount : '1000'}+</div>
                     <div className="text-sm text-muted-foreground">Anime</div>
                   </div>
                   <div className="glass rounded-xl px-4 py-3">
-                    <div className="text-3xl font-bold gradient-text">500+</div>
+                    <div className="text-3xl font-bold gradient-text">{donghuaTotalCount > 0 ? donghuaTotalCount : '500'}+</div>
                     <div className="text-sm text-muted-foreground">Donghua</div>
                   </div>
                   <div className="glass rounded-xl px-4 py-3">
