@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { GenreDropdown } from './genre-dropdown'
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -38,20 +39,16 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {[
-            { href: '/', label: 'Home' },
-            { href: '/anime', label: 'Anime' },
-            { href: '/donghua', label: 'Donghua' },
-          ].map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="relative px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:text-primary"
-            >
-              {link.label}
-              <span className="absolute inset-x-2 -bottom-px h-px scale-x-0 bg-gradient-to-r from-primary to-accent transition-transform duration-300 hover:scale-x-100" />
-            </Link>
-          ))}
+          <Link
+            href="/"
+            className="relative px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:text-primary"
+          >
+            Home
+            <span className="absolute inset-x-2 -bottom-px h-px scale-x-0 bg-gradient-to-r from-primary to-accent transition-transform duration-300 hover:scale-x-100" />
+          </Link>
+          
+          <GenreDropdown type="anime" label="Anime" href="/anime" />
+          <GenreDropdown type="donghua" label="Donghua" href="/donghua" />
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -85,21 +82,30 @@ export function Header() {
 
       {isMenuOpen && (
         <div className="absolute inset-x-0 top-16 border-b border-border/40 bg-background/95 p-4 backdrop-blur-xl md:hidden">
-          <nav className="flex flex-col gap-2">
-            {[
-              { href: '/', label: 'Home' },
-              { href: '/anime', label: 'Anime' },
-              { href: '/donghua', label: 'Donghua' },
-            ].map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="rounded-lg px-4 py-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-primary/10 hover:text-primary"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav className="flex flex-col gap-1">
+            <Link
+              href="/"
+              className="rounded-lg px-4 py-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-primary/10 hover:text-primary"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Home
+            </Link>
+            
+            <GenreDropdown 
+              type="anime" 
+              label="Anime" 
+              href="/anime" 
+              onClose={() => setIsMenuOpen(false)}
+              isMobile 
+            />
+            <GenreDropdown 
+              type="donghua" 
+              label="Donghua" 
+              href="/donghua" 
+              onClose={() => setIsMenuOpen(false)}
+              isMobile 
+            />
+            
             <form onSubmit={handleSearch} className="relative mt-2">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input

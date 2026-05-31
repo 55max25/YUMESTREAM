@@ -1,10 +1,10 @@
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { AnimeGrid } from '@/components/anime-grid'
-import { getOngoingAnime, getDonghuaOngoing, getDonghuaLatest } from '@/lib/api'
+import { getOngoingAnime, getDonghuaOngoing, getDonghuaLatest, getCompleteAnime } from '@/lib/api'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Play, TrendingUp, Sparkles, Tv, Film, Zap, Globe, Clock } from 'lucide-react'
+import { Play, TrendingUp, Sparkles, Tv, Film, Zap, Globe, Clock, ArrowRight, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export const revalidate = 3600
@@ -13,17 +13,20 @@ export default async function HomePage() {
   let ongoingAnime = { data: [] }
   let donghuaOngoing = { data: [] }
   let donghuaLatest = { data: [] }
+  let nextAnime = { data: [] }
 
   try {
-    const [animeRes, donghuaOngoingRes, donghuaLatestRes] = await Promise.allSettled([
+    const [animeRes, donghuaOngoingRes, donghuaLatestRes, nextAnimeRes] = await Promise.allSettled([
       getOngoingAnime(1),
       getDonghuaOngoing(1),
       getDonghuaLatest(1),
+      getCompleteAnime(1),
     ])
     
     if (animeRes.status === 'fulfilled') ongoingAnime = animeRes.value
     if (donghuaOngoingRes.status === 'fulfilled') donghuaOngoing = donghuaOngoingRes.value
     if (donghuaLatestRes.status === 'fulfilled') donghuaLatest = donghuaLatestRes.value
+    if (nextAnimeRes.status === 'fulfilled') nextAnime = nextAnimeRes.value
   } catch (error) {
     console.error('[v0] Error fetching data:', error)
   }
@@ -31,23 +34,25 @@ export default async function HomePage() {
   const animeItems = ongoingAnime?.data || []
   const donghuaOngoingItems = donghuaOngoing?.data || []
   const donghuaLatestItems = donghuaLatest?.data || []
+  const nextAnimeItems = nextAnime?.data || []
 
   const featuredAnime = animeItems[0]
   const featuredAnime2 = animeItems[1]
 
   return (
     <div className="relative min-h-screen">
-      {/* Background layers */}
+      {/* Full Anime Background */}
       <div className="fixed inset-0 -z-10">
         <Image
-          src="/images/hero-bg.png"
-          alt="Background"
+          src="/images/anime-hero-bg.png"
+          alt="Anime Background"
           fill
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/90 to-background" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-accent/10 via-transparent to-transparent" />
       </div>
 
       <Header />
@@ -58,7 +63,7 @@ export default async function HomePage() {
           <div className="container mx-auto px-4 py-16 md:py-24">
             <div className="grid items-center gap-8 md:grid-cols-2">
               <div className="relative z-10">
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary/20 px-4 py-2 text-sm font-medium text-primary">
+                <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary/20 px-4 py-2 text-sm font-medium text-primary backdrop-blur-sm">
                   <Sparkles className="h-4 w-4" />
                   <span>Streaming Anime & Donghua Gratis</span>
                 </div>
@@ -66,7 +71,7 @@ export default async function HomePage() {
                   Selamat Datang di{' '}
                   <span className="gradient-text text-glow">YumeStream</span>
                 </h1>
-                <p className="mb-8 max-w-lg text-lg text-muted-foreground">
+                <p className="mb-8 max-w-lg text-lg text-foreground/80">
                   Nikmati koleksi anime dan donghua terlengkap dengan subtitle Indonesia. Update setiap hari, streaming tanpa batas!
                 </p>
                 <div className="flex flex-wrap gap-4">
@@ -77,7 +82,7 @@ export default async function HomePage() {
                     </Button>
                   </Link>
                   <Link href="/donghua">
-                    <Button size="lg" variant="outline" className="gap-2 rounded-full border-border/50 px-8 backdrop-blur-sm transition-all hover:border-primary hover:bg-primary/10">
+                    <Button size="lg" variant="outline" className="gap-2 rounded-full border-border/50 bg-background/30 px-8 backdrop-blur-sm transition-all hover:border-primary hover:bg-primary/10">
                       <Film className="h-5 w-5" />
                       Jelajahi Donghua
                     </Button>
@@ -86,15 +91,15 @@ export default async function HomePage() {
 
                 {/* Stats */}
                 <div className="mt-12 flex gap-8">
-                  <div>
+                  <div className="glass rounded-xl px-4 py-3">
                     <div className="text-3xl font-bold gradient-text">1000+</div>
                     <div className="text-sm text-muted-foreground">Anime</div>
                   </div>
-                  <div>
+                  <div className="glass rounded-xl px-4 py-3">
                     <div className="text-3xl font-bold gradient-text">500+</div>
                     <div className="text-sm text-muted-foreground">Donghua</div>
                   </div>
-                  <div>
+                  <div className="glass rounded-xl px-4 py-3">
                     <div className="text-3xl font-bold gradient-text">Daily</div>
                     <div className="text-sm text-muted-foreground">Update</div>
                   </div>
@@ -105,7 +110,7 @@ export default async function HomePage() {
               <div className="relative hidden md:block">
                 <div className="absolute -left-4 top-1/2 h-80 w-56 -translate-y-1/2 -rotate-6 transform">
                   {featuredAnime2 && (
-                    <div className="relative h-full w-full overflow-hidden rounded-2xl shadow-2xl">
+                    <div className="relative h-full w-full overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10">
                       <Image
                         src={featuredAnime2.poster}
                         alt={featuredAnime2.title}
@@ -162,6 +167,64 @@ export default async function HomePage() {
               horizontal
               icon={<Tv className="h-4 w-4 text-primary-foreground" />}
             />
+          )}
+
+          {/* Next Anime Section - NEW */}
+          {nextAnimeItems.length > 0 && (
+            <section className="py-8">
+              <div className="mb-6 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-primary">
+                    <ArrowRight className="h-4 w-4 text-primary-foreground" />
+                  </div>
+                  <h2 className="text-xl font-bold md:text-2xl">Next Anime</h2>
+                  <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-medium text-accent">Rekomendasi</span>
+                </div>
+                <Link
+                  href="/anime?tab=completed"
+                  className="rounded-full bg-secondary px-4 py-2 text-sm font-medium text-foreground transition-all hover:bg-primary hover:text-primary-foreground"
+                >
+                  Lihat Semua
+                </Link>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {nextAnimeItems.slice(0, 4).map((item, index) => (
+                  <Link 
+                    key={`next-${item.slug}-${index}`} 
+                    href={`/anime/${item.slug}`}
+                    className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-card to-card/50 p-4 transition-all hover:shadow-lg hover:shadow-primary/20"
+                  >
+                    <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl transition-all group-hover:bg-primary/20" />
+                    <div className="relative flex gap-4">
+                      <div className="relative h-24 w-16 flex-shrink-0 overflow-hidden rounded-lg">
+                        <Image
+                          src={item.poster}
+                          alt={item.title}
+                          fill
+                          className="object-cover transition-transform group-hover:scale-110"
+                        />
+                      </div>
+                      <div className="flex flex-col justify-center">
+                        <div className="mb-1 flex items-center gap-1.5">
+                          <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                          <span className="text-xs font-medium text-foreground/70">{item.rating || 'N/A'}</span>
+                        </div>
+                        <h3 className="line-clamp-2 text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                          {item.title}
+                        </h3>
+                        <span className="mt-1 text-xs text-muted-foreground">
+                          {item.episode || 'Completed'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 opacity-0 transition-opacity group-hover:opacity-100">
+                      <Play className="h-4 w-4 text-primary" fill="currentColor" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
 
           {donghuaOngoingItems.length > 0 && (
