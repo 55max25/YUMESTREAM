@@ -1,11 +1,10 @@
 const BASE_URL = 'https://www.sankavollerei.com/anime'
 
 // Helper to normalize anime data from different API responses
-function normalizeAnimeList(data: Record<string, unknown>, source?: string): AnimeItem[] {
-  // Handle different response structures
+function normalizeAnimeList(data: Record<string, unknown>, source: string): AnimeItem[] {
   const list = data?.animeList || data?.data?.animeList || data?.data || data?.anime || 
                data?.animes || data?.popular || data?.latest || data?.ongoing || 
-               data?.completed || data?.list || []
+               data?.completed || data?.list || data?.results || []
   
   if (!Array.isArray(list)) return []
   
@@ -17,28 +16,27 @@ function normalizeAnimeList(data: Record<string, unknown>, source?: string): Ani
              item.latestEpisode ? `Ep ${item.latestEpisode}` : undefined,
     rating: item.rating ? String(item.rating) : item.score ? String(item.score) : undefined,
     status: item.status ? String(item.status) : undefined,
-    source: source || 'unknown',
+    source: source,
   }))
 }
 
 // Helper to normalize donghua data
-function normalizeDonghuaList(data: Record<string, unknown>, source?: string): DonghuaItem[] {
-  // Handle different response structures  
+function normalizeDonghuaList(data: Record<string, unknown>, source: string): DonghuaItem[] {
   const list = data?.ongoing_donghua || data?.completed_donghua || data?.latest_donghua || 
                data?.data || data?.donghuaList || data?.donghua || data?.list ||
-               data?.popular || data?.latest || []
+               data?.popular || data?.latest || data?.results || []
   
   if (!Array.isArray(list)) return []
   
   return list.map((item: Record<string, unknown>) => ({
     title: String(item.title || item.name || ''),
-    slug: String(item.slug || item.id || '').replace(/\/$/, ''), // Remove trailing slash
+    slug: String(item.slug || item.id || '').replace(/\/$/, ''),
     poster: String(item.poster || item.thumbnail || item.image || item.cover || ''),
     episode: item.episode ? String(item.episode) : item.episodes ? `Ep ${item.episodes}` : 
              item.latestEpisode ? `Ep ${item.latestEpisode}` : undefined,
     rating: item.rating ? String(item.rating) : item.score ? String(item.score) : undefined,
     status: item.status ? String(item.status) : undefined,
-    source: source || 'unknown',
+    source: source,
   }))
 }
 
@@ -46,7 +44,7 @@ function normalizeDonghuaList(data: Record<string, unknown>, source?: string): D
 async function safeFetch(url: string, revalidate = 3600): Promise<Record<string, unknown> | null> {
   try {
     const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 8000) // 8 second timeout
+    const timeoutId = setTimeout(() => controller.abort(), 8000)
     
     const res = await fetch(url, { 
       next: { revalidate },
@@ -63,81 +61,82 @@ async function safeFetch(url: string, revalidate = 3600): Promise<Record<string,
 
 // ===========================================
 // ANIME SOURCES - ONGOING
+// Semua sumber anime KHUSUS anime (bukan donghua)
 // ===========================================
 
-// 1. Otakudesu - Ongoing
+// 1. Otakudesu - Ongoing Anime
 async function getOtakudesuOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/ongoing-anime?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'otakudesu') : []
 }
 
-// 2. Samehadaku - Ongoing
+// 2. Samehadaku - Ongoing Anime
 async function getSamehadakuOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/samehadaku/ongoing?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'samehadaku') : []
 }
 
-// 3. Animasu - Ongoing
+// 3. Animasu - Ongoing Anime
 async function getAnimasuOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/animasu/ongoing?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'animasu') : []
 }
 
-// 4. Oploverz - Ongoing  
+// 4. Oploverz - Ongoing Anime
 async function getOploverzOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/oploverz/ongoing?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'oploverz') : []
 }
 
-// 5. Alqanime - Ongoing
+// 5. Alqanime - Ongoing Anime
 async function getAlqanimeOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/alqanime/ongoing?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'alqanime') : []
 }
 
-// 6. Winbu - Ongoing
+// 6. Winbu - Ongoing Anime
 async function getWinbuOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/winbu/ongoing?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'winbu') : []
 }
 
-// 7. Kuramanime - Ongoing
+// 7. Kuramanime - Ongoing Anime
 async function getKuramanimeOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/kura/quick/ongoing?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'kuramanime') : []
 }
 
-// 8. AnimeSail - Ongoing (terbaru)
+// 8. AnimeSail - Terbaru (Anime Only)
 async function getAnimeSailOngoing(page = 1) {
   const json = await safeFetch(`${BASE_URL}/animesail/terbaru?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'animesail') : []
 }
 
-// 9. Stream - Latest
+// 9. Stream - Latest Anime
 async function getStreamLatest(page = 1) {
   const json = await safeFetch(`${BASE_URL}/stream/latest/${page}`)
   return json ? normalizeAnimeList(json.data || json, 'stream') : []
 }
 
-// 10. Animekuindo - Latest
+// 10. Animekuindo - Latest Anime
 async function getAnimekuindoLatest(page = 1) {
   const json = await safeFetch(`${BASE_URL}/animekuindo/latest?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'animekuindo') : []
 }
 
-// 11. Nimegami - Home/Latest
+// 11. Nimegami - Home/Latest Anime
 async function getNimegamiLatest(page = 1) {
   const json = await safeFetch(`${BASE_URL}/nimegami/home?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'nimegami') : []
 }
 
-// 12. Anoboy - Home
+// 12. Anoboy - Home Anime
 async function getAnoboyHome(page = 1) {
   const json = await safeFetch(`${BASE_URL}/anoboy/home?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'anoboy') : []
 }
 
-// 13. Kusonime - Latest
+// 13. Kusonime - Latest Anime
 async function getKusonimeLatest(page = 1) {
   const json = await safeFetch(`${BASE_URL}/kusonime/latest?page=${page}`)
   return json ? normalizeAnimeList(json.data || json, 'kusonime') : []
@@ -191,6 +190,7 @@ async function getKuramanimeFinished(page = 1) {
 
 // ===========================================
 // DONGHUA SOURCES - ONGOING
+// Semua sumber KHUSUS Donghua
 // ===========================================
 
 // 1. Donghua API - Ongoing
@@ -227,7 +227,7 @@ async function getDonghuaApiCompleted(page = 1) {
   return json ? normalizeDonghuaList(json, 'donghua') : []
 }
 
-// 2. Donghub - Popular (usually more complete titles)
+// 2. Donghub - Popular
 async function getDonghubPopular(page = 1) {
   const json = await safeFetch(`${BASE_URL}/donghub/popular?page=${page}`)
   return json ? normalizeDonghuaList(json.data || json, 'donghub') : []
@@ -261,7 +261,6 @@ export async function getOngoingAnime(page = 1) {
   for (const result of results) {
     if (result.status === 'fulfilled' && Array.isArray(result.value)) {
       for (const anime of result.value) {
-        // Deduplicate by normalized title
         const normalizedTitle = anime.title.toLowerCase().replace(/[^a-z0-9]/g, '')
         if (!seenTitles.has(normalizedTitle) && anime.title && anime.poster) {
           seenTitles.add(normalizedTitle)
@@ -363,50 +362,156 @@ export async function getDonghuaLatest(page = 1) {
 }
 
 // ===========================================
-// DETAIL & SEARCH FUNCTIONS
+// ANIME DETAIL & EPISODE FUNCTIONS
+// Mendukung SEMUA sumber API untuk nonton
 // ===========================================
 
-export async function getAnimeDetail(slug: string) {
-  // Try multiple sources for detail
-  const sources = [
-    `${BASE_URL}/anime/${slug}`,
-    `${BASE_URL}/samehadaku/anime/${slug}`,
-    `${BASE_URL}/animasu/detail/${slug}`,
-    `${BASE_URL}/oploverz/anime/${slug}`,
-    `${BASE_URL}/kura/anime/${slug}`,
+// Get anime detail - coba dari semua sumber
+export async function getAnimeDetail(slug: string, source?: string) {
+  // Urutan prioritas berdasarkan source jika ada
+  const sourceOrder = source ? [source] : [
+    'otakudesu', 'samehadaku', 'animasu', 'oploverz', 
+    'alqanime', 'winbu', 'kuramanime', 'animesail',
+    'stream', 'animekuindo', 'nimegami', 'anoboy', 'kusonime'
   ]
   
-  for (const url of sources) {
-    const json = await safeFetch(url)
+  const sourceEndpoints: Record<string, string> = {
+    otakudesu: `${BASE_URL}/anime/${slug}`,
+    samehadaku: `${BASE_URL}/samehadaku/anime/${slug}`,
+    animasu: `${BASE_URL}/animasu/detail/${slug}`,
+    oploverz: `${BASE_URL}/oploverz/anime/${slug}`,
+    alqanime: `${BASE_URL}/alqanime/detail/${slug}`,
+    winbu: `${BASE_URL}/winbu/anime/${slug}`,
+    kuramanime: `${BASE_URL}/kura/anime/${slug}`,
+    animesail: `${BASE_URL}/animesail/detail/${slug}`,
+    stream: `${BASE_URL}/stream/anime/${slug}`,
+    animekuindo: `${BASE_URL}/animekuindo/detail/${slug}`,
+    nimegami: `${BASE_URL}/nimegami/detail/${slug}`,
+    anoboy: `${BASE_URL}/anoboy/anime/${slug}`,
+    kusonime: `${BASE_URL}/kusonime/detail/${slug}`,
+  }
+  
+  for (const src of sourceOrder) {
+    const endpoint = sourceEndpoints[src]
+    if (!endpoint) continue
+    
+    const json = await safeFetch(endpoint)
     if (json && (json.title || json.data?.title)) {
-      return json
+      return { ...json, source: src }
     }
   }
   
   throw new Error('Failed to fetch anime detail')
 }
 
-export async function getEpisodeDetail(slug: string) {
-  const sources = [
-    `${BASE_URL}/episode/${slug}`,
-    `${BASE_URL}/samehadaku/episode/${slug}`,
-    `${BASE_URL}/animasu/episode/${slug}`,
-    `${BASE_URL}/oploverz/episode/${slug}`,
-  ]
+// Get episode detail untuk streaming - coba dari semua sumber
+export async function getEpisodeDetail(slug: string, source?: string) {
+  const sourceEndpoints: Record<string, string> = {
+    otakudesu: `${BASE_URL}/episode/${slug}`,
+    samehadaku: `${BASE_URL}/samehadaku/episode/${slug}`,
+    animasu: `${BASE_URL}/animasu/episode/${slug}`,
+    oploverz: `${BASE_URL}/oploverz/episode/${slug}`,
+    alqanime: `${BASE_URL}/alqanime/episode/${slug}`,
+    winbu: `${BASE_URL}/winbu/episode/${slug}`,
+    animesail: `${BASE_URL}/animesail/episode/${slug}`,
+    stream: `${BASE_URL}/stream/episode/${slug}`,
+    animekuindo: `${BASE_URL}/animekuindo/episode/${slug}`,
+    anoboy: `${BASE_URL}/anoboy/episode/${slug}`,
+  }
   
-  for (const url of sources) {
-    const json = await safeFetch(url)
-    if (json) return json
+  // Jika source spesifik diberikan, coba itu dulu
+  if (source && sourceEndpoints[source]) {
+    const json = await safeFetch(sourceEndpoints[source])
+    if (json) return { ...json, source }
+  }
+  
+  // Coba semua sumber
+  for (const [src, endpoint] of Object.entries(sourceEndpoints)) {
+    const json = await safeFetch(endpoint)
+    if (json && (json.data || json.title || json.streaming || json.server)) {
+      return { ...json, source: src }
+    }
   }
   
   throw new Error('Failed to fetch episode detail')
 }
 
-export async function getStreamServer(serverId: string) {
+// Get stream server URL
+export async function getStreamServer(serverId: string, source?: string) {
+  const sourceEndpoints: Record<string, string> = {
+    otakudesu: `${BASE_URL}/server/${serverId}`,
+    samehadaku: `${BASE_URL}/samehadaku/server/${serverId}`,
+    winbu: `${BASE_URL}/winbu/server?${serverId}`,
+  }
+  
+  if (source && sourceEndpoints[source]) {
+    const json = await safeFetch(sourceEndpoints[source])
+    if (json) return json
+  }
+  
+  // Default ke otakudesu
   const res = await fetch(`${BASE_URL}/server/${serverId}`, { next: { revalidate: 3600 } })
   if (!res.ok) throw new Error('Failed to fetch stream server')
   return res.json()
 }
+
+// Kuramanime special watch endpoint (butuh ID dan slug)
+export async function getKuramanimeWatch(id: string, slug: string, episode: number) {
+  const json = await safeFetch(`${BASE_URL}/kura/watch/${id}/${slug}/${episode}`)
+  return json
+}
+
+// ===========================================
+// DONGHUA DETAIL & EPISODE FUNCTIONS
+// ===========================================
+
+export async function getDonghuaDetail(slug: string, source?: string) {
+  const sourceEndpoints: Record<string, string> = {
+    donghua: `${BASE_URL}/donghua/detail/${slug}`,
+    donghub: `${BASE_URL}/donghub/detail/${slug}`,
+  }
+  
+  if (source && sourceEndpoints[source]) {
+    const json = await safeFetch(sourceEndpoints[source])
+    if (json && (json.title || json.data?.title)) {
+      return { ...json, source }
+    }
+  }
+  
+  for (const [src, endpoint] of Object.entries(sourceEndpoints)) {
+    const json = await safeFetch(endpoint)
+    if (json && (json.title || json.data?.title)) {
+      return { ...json, source: src }
+    }
+  }
+  
+  throw new Error('Failed to fetch donghua detail')
+}
+
+export async function getDonghuaEpisode(slug: string, source?: string) {
+  const sourceEndpoints: Record<string, string> = {
+    donghua: `${BASE_URL}/donghua/episode/${slug}`,
+    donghub: `${BASE_URL}/donghub/episode/${slug}`,
+  }
+  
+  if (source && sourceEndpoints[source]) {
+    const json = await safeFetch(sourceEndpoints[source])
+    if (json) return { ...json, source }
+  }
+  
+  for (const [src, endpoint] of Object.entries(sourceEndpoints)) {
+    const json = await safeFetch(endpoint)
+    if (json && (json.data || json.streaming || json.title)) {
+      return { ...json, source: src }
+    }
+  }
+  
+  throw new Error('Failed to fetch donghua episode')
+}
+
+// ===========================================
+// SEARCH FUNCTIONS - SEMUA SUMBER
+// ===========================================
 
 // Search anime from ALL sources
 export async function searchAnime(keyword: string) {
@@ -425,11 +530,17 @@ export async function searchAnime(keyword: string) {
     safeFetch(`${BASE_URL}/oploverz/search/${encodedKeyword}`).then(json => 
       json ? normalizeAnimeList(json.data || json, 'oploverz') : []
     ),
-    safeFetch(`${BASE_URL}/anoboy/search/${encodedKeyword}`).then(json => 
-      json ? normalizeAnimeList(json.data || json, 'anoboy') : []
+    safeFetch(`${BASE_URL}/alqanime/search/${encodedKeyword}`).then(json => 
+      json ? normalizeAnimeList(json.data || json, 'alqanime') : []
     ),
-    safeFetch(`${BASE_URL}/kusonime/search/${encodedKeyword}`).then(json => 
-      json ? normalizeAnimeList(json.data || json, 'kusonime') : []
+    safeFetch(`${BASE_URL}/winbu/search?q=${encodedKeyword}`).then(json => 
+      json ? normalizeAnimeList(json.data || json, 'winbu') : []
+    ),
+    safeFetch(`${BASE_URL}/kura/search/${encodedKeyword}`).then(json => 
+      json ? normalizeAnimeList(json.data || json, 'kuramanime') : []
+    ),
+    safeFetch(`${BASE_URL}/animesail/search/${encodedKeyword}`).then(json => 
+      json ? normalizeAnimeList(json.data || json, 'animesail') : []
     ),
     safeFetch(`${BASE_URL}/stream/search/${encodedKeyword}`).then(json => 
       json ? normalizeAnimeList(json.data || json, 'stream') : []
@@ -440,14 +551,11 @@ export async function searchAnime(keyword: string) {
     safeFetch(`${BASE_URL}/nimegami/search/${encodedKeyword}`).then(json => 
       json ? normalizeAnimeList(json.data || json, 'nimegami') : []
     ),
-    safeFetch(`${BASE_URL}/alqanime/search/${encodedKeyword}`).then(json => 
-      json ? normalizeAnimeList(json.data || json, 'alqanime') : []
+    safeFetch(`${BASE_URL}/anoboy/search/${encodedKeyword}`).then(json => 
+      json ? normalizeAnimeList(json.data || json, 'anoboy') : []
     ),
-    safeFetch(`${BASE_URL}/winbu/search?q=${encodedKeyword}`).then(json => 
-      json ? normalizeAnimeList(json.data || json, 'winbu') : []
-    ),
-    safeFetch(`${BASE_URL}/kura/search/${encodedKeyword}`).then(json => 
-      json ? normalizeAnimeList(json.data || json, 'kuramanime') : []
+    safeFetch(`${BASE_URL}/kusonime/search/${encodedKeyword}`).then(json => 
+      json ? normalizeAnimeList(json.data || json, 'kusonime') : []
     ),
   ])
   
@@ -467,55 +575,6 @@ export async function searchAnime(keyword: string) {
   }
   
   return { data: allAnime }
-}
-
-export async function getAnimeGenres() {
-  const res = await fetch(`${BASE_URL}/genre`, { next: { revalidate: 86400 } })
-  if (!res.ok) throw new Error('Failed to fetch genres')
-  return res.json()
-}
-
-export async function getAllAnime() {
-  const res = await fetch(`${BASE_URL}/unlimited`, { next: { revalidate: 3600 } })
-  if (!res.ok) throw new Error('Failed to fetch all anime')
-  const json = await res.json()
-  return { data: normalizeAnimeList(json.data || json, 'otakudesu') }
-}
-
-// Donghua specific functions
-export async function getDonghuaHome(page = 1) {
-  const json = await safeFetch(`${BASE_URL}/donghua/home/${page}`)
-  return { data: json ? normalizeDonghuaList(json, 'donghua') : [] }
-}
-
-export async function getDonghuaDetail(slug: string) {
-  const sources = [
-    `${BASE_URL}/donghua/detail/${slug}`,
-    `${BASE_URL}/donghub/detail/${slug}`,
-  ]
-  
-  for (const url of sources) {
-    const json = await safeFetch(url)
-    if (json && (json.title || json.data?.title)) {
-      return json
-    }
-  }
-  
-  throw new Error('Failed to fetch donghua detail')
-}
-
-export async function getDonghuaEpisode(slug: string) {
-  const sources = [
-    `${BASE_URL}/donghua/episode/${slug}`,
-    `${BASE_URL}/donghub/episode/${slug}`,
-  ]
-  
-  for (const url of sources) {
-    const json = await safeFetch(url)
-    if (json) return json
-  }
-  
-  throw new Error('Failed to fetch donghua episode')
 }
 
 // Search donghua from ALL sources
@@ -549,10 +608,56 @@ export async function searchDonghua(keyword: string, page = 1) {
   return { data: allDonghua }
 }
 
+// ===========================================
+// GENRE FUNCTIONS
+// ===========================================
+
+export async function getAnimeGenres() {
+  const res = await fetch(`${BASE_URL}/genre`, { next: { revalidate: 86400 } })
+  if (!res.ok) throw new Error('Failed to fetch genres')
+  return res.json()
+}
+
 export async function getDonghuaGenres() {
   const res = await fetch(`${BASE_URL}/donghua/genres`, { next: { revalidate: 86400 } })
   if (!res.ok) throw new Error('Failed to fetch donghua genres')
   return res.json()
+}
+
+export async function getAnimeByGenre(genreSlug: string, page = 1) {
+  const json = await safeFetch(`${BASE_URL}/genre/${genreSlug}?page=${page}`)
+  return { data: json ? normalizeAnimeList(json.data || json, 'otakudesu') : [] }
+}
+
+export async function getDonghuaByGenre(genreSlug: string, page = 1) {
+  const json = await safeFetch(`${BASE_URL}/donghua/genres/${genreSlug}/${page}`)
+  return { data: json ? normalizeDonghuaList(json.data || json, 'donghua') : [] }
+}
+
+// ===========================================
+// ADDITIONAL FUNCTIONS
+// ===========================================
+
+export async function getAllAnime() {
+  const res = await fetch(`${BASE_URL}/unlimited`, { next: { revalidate: 3600 } })
+  if (!res.ok) throw new Error('Failed to fetch all anime')
+  const json = await res.json()
+  return { data: normalizeAnimeList(json.data || json, 'otakudesu') }
+}
+
+export async function getDonghuaHome(page = 1) {
+  const json = await safeFetch(`${BASE_URL}/donghua/home/${page}`)
+  return { data: json ? normalizeDonghuaList(json, 'donghua') : [] }
+}
+
+export async function getAnimeSchedule() {
+  const json = await safeFetch(`${BASE_URL}/schedule`)
+  return json
+}
+
+export async function getDonghuaSchedule() {
+  const json = await safeFetch(`${BASE_URL}/donghua/schedule`)
+  return json
 }
 
 // ===========================================
@@ -561,7 +666,6 @@ export async function getDonghuaGenres() {
 
 export async function getAnimeTotalCount(type: 'ongoing' | 'complete') {
   try {
-    // Fetch from multiple sources for a more accurate count
     const promises: Promise<number>[] = []
     
     const sources = type === 'ongoing' 
@@ -584,25 +688,18 @@ export async function getAnimeTotalCount(type: 'ongoing' | 'complete') {
           () => safeFetch(`${BASE_URL}/kura/quick/finished?page=1`),
         ]
     
-    // Fetch page 1 from each source and estimate total
     for (const fetchFn of sources) {
       promises.push(
-        (async () => {
-          const json = await fetchFn()
-          if (json) {
-            const list = normalizeAnimeList(json.data || json)
-            // Estimate: if page 1 has 20 items, assume 10 pages = 200 items per source
-            return list.length * 10
-          }
-          return 0
-        })()
+        fetchFn().then(json => {
+          if (!json) return 0
+          const list = normalizeAnimeList(json.data || json, 'count')
+          return list.length * 10 // Estimate 10 pages per source
+        }).catch(() => 0)
       )
     }
     
     const results = await Promise.all(promises)
-    // Sum all and divide by 2 (accounting for duplicates across sources)
-    const total = results.reduce((sum, count) => sum + count, 0)
-    return Math.floor(total / 2)
+    return results.reduce((a, b) => a + b, 0)
   } catch {
     return 0
   }
@@ -610,36 +707,33 @@ export async function getAnimeTotalCount(type: 'ongoing' | 'complete') {
 
 export async function getDonghuaTotalCount(type: 'ongoing' | 'completed' | 'latest') {
   try {
-    const promises: Promise<number>[] = []
-    
-    const sources = type === 'ongoing' || type === 'latest'
-      ? [
-          () => safeFetch(`${BASE_URL}/donghua/${type}/1`),
-          () => safeFetch(`${BASE_URL}/donghub/latest?page=1`),
-          () => safeFetch(`${BASE_URL}/kura/quick/donghua?page=1`),
-          () => safeFetch(`${BASE_URL}/animesail/donghua?page=1`),
-        ]
-      : [
-          () => safeFetch(`${BASE_URL}/donghua/completed/1`),
-          () => safeFetch(`${BASE_URL}/donghub/popular?page=1`),
-        ]
-    
-    for (const fetchFn of sources) {
-      promises.push(
-        (async () => {
-          const json = await fetchFn()
-          if (json) {
-            const list = normalizeDonghuaList(json.data || json)
-            return list.length * 10
-          }
-          return 0
-        })()
-      )
+    const sources = {
+      ongoing: [
+        () => safeFetch(`${BASE_URL}/donghua/ongoing/1`),
+        () => safeFetch(`${BASE_URL}/donghub/latest?page=1`),
+        () => safeFetch(`${BASE_URL}/kura/quick/donghua?page=1`),
+        () => safeFetch(`${BASE_URL}/animesail/donghua?page=1`),
+      ],
+      completed: [
+        () => safeFetch(`${BASE_URL}/donghua/completed/1`),
+        () => safeFetch(`${BASE_URL}/donghub/popular?page=1`),
+      ],
+      latest: [
+        () => safeFetch(`${BASE_URL}/donghua/latest/1`),
+        () => safeFetch(`${BASE_URL}/donghub/latest?page=1`),
+      ],
     }
     
+    const promises = sources[type].map(fetchFn =>
+      fetchFn().then(json => {
+        if (!json) return 0
+        const list = normalizeDonghuaList(json.data || json, 'count')
+        return list.length * 10
+      }).catch(() => 0)
+    )
+    
     const results = await Promise.all(promises)
-    const total = results.reduce((sum, count) => sum + count, 0)
-    return Math.floor(total / 2)
+    return results.reduce((a, b) => a + b, 0)
   } catch {
     return 0
   }
@@ -656,37 +750,7 @@ export interface AnimeItem {
   episode?: string
   rating?: string
   status?: string
-  type?: string
-  genres?: string[]
-  source?: string
-}
-
-export interface EpisodeItem {
-  title: string
-  slug: string
-  episode?: string
-  date?: string
-}
-
-export interface ServerItem {
-  name: string
-  serverId: string
-  quality?: string
-}
-
-export interface AnimeDetailData {
-  title: string
-  poster: string
-  synopsis?: string
-  rating?: string
-  status?: string
-  type?: string
-  duration?: string
-  studio?: string
-  season?: string
-  genres?: string[]
-  episodes?: EpisodeItem[]
-  batch?: { slug: string; title: string }
+  source: string
 }
 
 export interface DonghuaItem {
@@ -696,20 +760,5 @@ export interface DonghuaItem {
   episode?: string
   rating?: string
   status?: string
-  type?: string
-  source?: string
-}
-
-export interface DonghuaDetailData {
-  title: string
-  poster: string
-  synopsis?: string
-  rating?: string
-  status?: string
-  type?: string
-  duration?: string
-  country?: string
-  released?: string
-  genres?: string[]
-  episodes?: EpisodeItem[]
+  source: string
 }
