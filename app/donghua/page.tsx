@@ -1,6 +1,6 @@
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
-import { AnimeGrid } from '@/components/anime-grid'
+import { AnimeGridPaginated } from '@/components/anime-grid-paginated'
 import { getDonghuaOngoing, getDonghuaCompleted, getDonghuaLatest } from '@/lib/api'
 import Image from 'next/image'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -121,10 +121,11 @@ export default async function DonghuaPage() {
 
           <TabsContent value="ongoing" className="mt-0">
             {ongoingItems.length > 0 ? (
-              <AnimeGrid
+              <AnimeGridPaginated
                 title="Donghua Sedang Tayang"
-                items={ongoingItems}
+                initialItems={ongoingItems}
                 type="donghua"
+                fetchEndpoint="donghua-ongoing"
                 icon={<Clock className="h-4 w-4 text-primary-foreground" />}
               />
             ) : (
@@ -141,10 +142,11 @@ export default async function DonghuaPage() {
 
           <TabsContent value="completed" className="mt-0">
             {completedItems.length > 0 ? (
-              <AnimeGrid
+              <AnimeGridPaginated
                 title="Donghua Tamat"
-                items={completedItems}
+                initialItems={completedItems}
                 type="donghua"
+                fetchEndpoint="donghua-completed"
                 icon={<Sparkles className="h-4 w-4 text-primary-foreground" />}
               />
             ) : (
@@ -161,10 +163,11 @@ export default async function DonghuaPage() {
 
           <TabsContent value="latest" className="mt-0">
             {latestItems.length > 0 ? (
-              <AnimeGrid
+              <AnimeGridPaginated
                 title="Update Terbaru"
-                items={latestItems}
+                initialItems={latestItems}
                 type="donghua"
+                fetchEndpoint="donghua-latest"
                 icon={<TrendingUp className="h-4 w-4 text-primary-foreground" />}
               />
             ) : (

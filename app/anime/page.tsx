@@ -1,6 +1,6 @@
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
-import { AnimeGrid } from '@/components/anime-grid'
+import { AnimeGridPaginated } from '@/components/anime-grid-paginated'
 import { getOngoingAnime, getCompleteAnime } from '@/lib/api'
 import Image from 'next/image'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -103,10 +103,11 @@ export default async function AnimePage() {
 
           <TabsContent value="ongoing" className="mt-0">
             {ongoingItems.length > 0 ? (
-              <AnimeGrid
+              <AnimeGridPaginated
                 title="Anime Sedang Tayang"
-                items={ongoingItems}
+                initialItems={ongoingItems}
                 type="anime"
+                fetchEndpoint="ongoing"
                 icon={<Clock className="h-4 w-4 text-primary-foreground" />}
               />
             ) : (
@@ -123,10 +124,11 @@ export default async function AnimePage() {
 
           <TabsContent value="completed" className="mt-0">
             {completedItems.length > 0 ? (
-              <AnimeGrid
+              <AnimeGridPaginated
                 title="Anime Tamat"
-                items={completedItems}
+                initialItems={completedItems}
                 type="anime"
+                fetchEndpoint="complete"
                 icon={<Sparkles className="h-4 w-4 text-primary-foreground" />}
               />
             ) : (
